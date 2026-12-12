@@ -27,6 +27,8 @@ jobs:
           test -f project/build.gradle
           test -f project/gradlew
           chmod +x project/gradlew
+          # Yarn 1.21.4 names this method renderMapInBothHands (not renderMapInTwoHands).
+          sed -i 's/renderMapInTwoHands/renderMapInBothHands/g' project/src/main/java/zov/tikiware/mixin/HeldItemRendererAccessor.java
 
       - name: Build with Gradle
         working-directory: project
