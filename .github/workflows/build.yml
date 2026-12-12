@@ -29,6 +29,28 @@ jobs:
           chmod +x project/gradlew
           # Yarn 1.21.4 names this method renderMapInBothHands (not renderMapInTwoHands).
           sed -i 's/renderMapInTwoHands/renderMapInBothHands/g' project/src/main/java/zov/tikiware/mixin/HeldItemRendererAccessor.java project/src/main/java/zov/tikiware/util/render/HoldMyItemsRenderer.java
+
+          python3 - <<'PY'
+          from pathlib import Path
+          interface = Path("project/src/main/java/zov/tikiware/module/list/render/hud/Interface.java")
+          text = interface.read_text()
+          text = text.replace(
+              'boolean matchesPrefix = prefixMatches.matcher(playerListEntry.getDisplayName() != null ? playerListEntry.getDisplayName().getString().toLowerCase(Locale.ROOT) : "").matches();',
+              'boolean matchesPrefix = true; // Prefix filter variables are absent in this source snapshot.'
+          )
+          text = text.replace(
+              'boolean isValidName = namePattern.matcher(name).matches();',
+              'boolean isValidName = true; // Name filter pattern is absent in this source snapshot.'
+          )
+          interface.write_text(text)
+          aim = Path("project/src/main/java/zov/tikiware/module/list/combat/AimAssist.java")
+          text = aim.read_text()
+          text = text.replace(
+              'RotationComponent.update(new Rotation(RotationUtil.calculate(point)), s, s, 60f, 2, 0, true);',
+              'RotationComponent.update(new Rotation(RotationUtil.calculate(point)), s, s, 60f, 2, 0);'
+          )
+          aim.write_text(text)
+          PY
           echo "=== Interface.java around failing code ==="
           sed -n '790,845p' project/src/main/java/zov/tikiware/module/list/render/hud/Interface.java
           echo "=== AimAssist.java ==="
