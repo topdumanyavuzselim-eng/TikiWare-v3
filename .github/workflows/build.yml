@@ -28,7 +28,13 @@ jobs:
           test -f project/gradlew
           chmod +x project/gradlew
           # Yarn 1.21.4 names this method renderMapInBothHands (not renderMapInTwoHands).
-          sed -i 's/renderMapInTwoHands/renderMapInBothHands/g' project/src/main/java/zov/tikiware/mixin/HeldItemRendererAccessor.java
+          sed -i 's/renderMapInTwoHands/renderMapInBothHands/g' project/src/main/java/zov/tikiware/mixin/HeldItemRendererAccessor.java project/src/main/java/zov/tikiware/util/render/HoldMyItemsRenderer.java
+          echo "=== Interface.java around failing code ==="
+          sed -n '790,845p' project/src/main/java/zov/tikiware/module/list/render/hud/Interface.java
+          echo "=== AimAssist.java ==="
+          sed -n '35,70p' project/src/main/java/zov/tikiware/module/list/combat/AimAssist.java
+          echo "=== RotationComponent update declarations ==="
+          grep -R -n -A12 -B3 'static void update' project/src/main/java/zov/tikiware/util/rotation/RotationComponent.java || true
 
       - name: Build with Gradle
         working-directory: project
